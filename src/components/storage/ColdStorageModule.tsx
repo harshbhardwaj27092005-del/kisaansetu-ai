@@ -526,7 +526,7 @@ export function ColdStorageModule() {
                     <Badge variant={item.supportsCrop ? 'success' : 'warning'}>
                       {item.supportsCrop
                         ? isHi
-                          ? `${crop} उपयुक्त`
+                          ? `${CROP_PROFILES[crop]?.labelHi ?? crop} उपयुक्त`
                           : `${crop} Supported`
                         : isHi
                           ? 'अन्य फसल उपयुक्त'
@@ -546,7 +546,7 @@ export function ColdStorageModule() {
                     <span className="text-base font-extrabold text-green-800">
                       ₹{item.estimatedTotalCostInr.toLocaleString('en-IN')}{' '}
                       <span className="text-[11px] font-semibold text-slate-600">
-                        ({durationDays}d)
+                        ({durationDays} {isHi ? 'दिन' : 'd'})
                       </span>
                     </span>
                   </div>

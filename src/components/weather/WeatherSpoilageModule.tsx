@@ -17,6 +17,7 @@ import { DISTRICT_NAMES } from '@/lib/weather/districts';
 import { CROP_PROFILES, estimateCropSpoilage } from '@/lib/weather/spoilageModel';
 import {
   OFFLINE_SNAPSHOT_KEY,
+  formatSyncAgeLabel,
   type CachedDashboardSnapshot,
 } from '@/lib/offline/offlineStore';
 import type { LiveWeatherResponse } from '@/app/api/weather/route';
@@ -41,7 +42,7 @@ function todayIsoDate(): string {
 }
 
 export function WeatherSpoilageModule() {
-  const { language, profile, pushToast } = useAppContext();
+  const { language, isOnline, profile, pushToast } = useAppContext();
   const isHi = language === 'hi';
 
   const [district, setDistrict] = useState<string>(profile?.district || 'Jaipur');
@@ -50,6 +51,7 @@ export function WeatherSpoilageModule() {
   const [storageCondition, setStorageCondition] = useState<StorageCondition>('shaded_ventilated');
 
   const [weather, setWeather] = useState<LiveWeatherResponse | null>(null);
+  const [cachedWeather, setCachedWeather] = useState<CachedDashboardSnapshot | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [usingDemoFallback, setUsingDemoFallback] = useState<boolean>(false);
@@ -64,6 +66,26 @@ export function WeatherSpoilageModule() {
     setLoading(true);
     setErrorMsg(null);
     setUsingDemoFallback(false);
+
+    try {
+      const rawSnap = window.localStorage.getItem(OFFLINE_SNAPSHOT_KEY);
+      if (rawSnap) {
+        setCachedWeather(JSON.parse(rawSnap) as CachedDashboardSnapshot);
+      }
+    } catch {
+      // Ignore cached snapshot parse issues
+    }
+
+    if (!isOnline) {
+      setWeather(null);
+      setErrorMsg(
+        isHi
+          ? 'नेटवर्क ऑफलाइन है — लाइव Open-Meteo मौसम उपलब्ध नहीं।'
+          : 'Network is offline — live Open-Meteo weather unavailable.'
+      );
+      setLoading(false);
+      return;
+    }
 
     try {
       const res = await fetch(`/api/weather?district=${encodeURIComponent(targetDistrict)}`, {
@@ -93,6 +115,7 @@ export function WeatherSpoilageModule() {
           cachedAtIso: new Date().toISOString(),
         };
         window.localStorage.setItem(OFFLINE_SNAPSHOT_KEY, JSON.stringify(nextSnap));
+        setCachedWeather(nextSnap);
       } catch {
         // Ignore storage errors
       }
@@ -106,14 +129,37 @@ export function WeatherSpoilageModule() {
     } finally {
       setLoading(false);
     }
-  }, [isHi]);
+  }, [crop, isHi, isOnline]);
 
   useEffect(() => {
     void fetchWeather(district);
   }, [district, fetchWeather]);
 
-  const activeTempC = weather ? weather.current.tempC : usingDemoFallback ? 29 : null;
-  const activeHumidityPct = weather ? weather.current.humidityPct : usingDemoFallback ? 58 : null;
+  type WeatherFreshness = 'live' | 'cached' | 'loading' | 'unavailable';
+  const freshness: WeatherFreshness = loading
+    ? 'loading'
+    : isOnline && weather
+      ? 'live'
+      : cachedWeather && !usingDemoFallback
+        ? 'cached'
+        : 'unavailable';
+
+  const activeTempC =
+    freshness === 'live' && weather
+      ? weather.current.tempC
+      : freshness === 'cached' && cachedWeather
+        ? cachedWeather.weatherTempC
+        : usingDemoFallback
+          ? 29
+          : null;
+  const activeHumidityPct =
+    freshness === 'live' && weather
+      ? weather.current.humidityPct
+      : freshness === 'cached' && cachedWeather
+        ? cachedWeather.weatherHumidityPct
+        : usingDemoFallback
+          ? 58
+          : null;
 
   const spoilage = useMemo(() => {
     if (activeTempC === null || activeHumidityPct === null) return null;
@@ -316,7 +362,7 @@ export function WeatherSpoilageModule() {
       {/* Loading / Error / Data States */}
       {loading ? (
         <LoadingSkeleton rows={3} />
-      ) : errorMsg && !usingDemoFallback ? (
+      ) : errorMsg && freshness === 'unavailable' && !usingDemoFallback ? (
         <div className="space-y-3">
           <ErrorState
             title={isHi ? 'Open-Meteo मौसम लोड नहीं हो सका' : 'Could Not Load Live Weather'}
@@ -336,19 +382,38 @@ export function WeatherSpoilageModule() {
         <>
           {/* Live Weather + Spoilage Estimate Grid */}
           <div className="grid gap-3.5 lg:grid-cols-2">
-            {/* Live Weather Card */}
+            {/* Weather Card */}
             <Card>
               <CardHeader className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <WeatherIcon active className="h-4.5 w-4.5 text-green-700" />
+                  <WeatherIcon
+                    active={freshness === 'live'}
+                    className="h-4.5 w-4.5 text-green-700"
+                  />
                   <CardTitle>
-                    {weather
+                    {freshness === 'live' && weather
                       ? `${isHi ? weather.districtHi : weather.district}, ${weather.state}`
-                      : `${district} (${isHi ? 'संदर्भ' : 'Reference'})`}
+                      : freshness === 'cached' && cachedWeather
+                        ? `${cachedWeather.district} (${isHi ? 'कैश्ड' : 'Cached'})`
+                        : `${district} (${isHi ? 'संदर्भ' : 'Reference'})`}
                   </CardTitle>
                 </div>
-                <Badge variant={weather ? 'success' : 'demo'}>
-                  {weather ? 'LIVE · Open-Meteo' : 'DEMO'}
+                <Badge
+                  variant={
+                    freshness === 'live'
+                      ? 'success'
+                      : freshness === 'cached'
+                        ? 'warning'
+                        : 'demo'
+                  }
+                >
+                  {freshness === 'live'
+                    ? 'LIVE · Open-Meteo'
+                    : freshness === 'cached'
+                      ? isHi
+                        ? 'कैश्ड · पुराना डेटा'
+                        : 'CACHED · STALE'
+                      : 'DEMO'}
                 </Badge>
               </CardHeader>
               <CardContent className="space-y-3">
@@ -356,9 +421,13 @@ export function WeatherSpoilageModule() {
                   <p className="text-3xl font-extrabold text-slate-900">
                     {activeTempC}°C · {activeHumidityPct}% RH
                   </p>
-                  {weather ? (
+                  {freshness === 'live' && weather ? (
                     <span className="text-xs font-semibold text-green-800">
                       {isHi ? weather.current.conditionHi : weather.current.conditionEn}
+                    </span>
+                  ) : freshness === 'cached' && cachedWeather ? (
+                    <span className="text-xs font-semibold text-amber-800">
+                      {isHi ? cachedWeather.weatherConditionHi : cachedWeather.weatherConditionEn}
                     </span>
                   ) : null}
                 </div>
@@ -387,13 +456,18 @@ export function WeatherSpoilageModule() {
                 ) : null}
 
                 <p className="text-[11px] text-slate-500">
-                  {weather
+                  {freshness === 'live' && weather
                     ? `${isHi ? 'स्रोत:' : 'Source:'} ${weather.source} · ${new Date(
                         weather.fetchedAtIso
                       ).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
-                    : isHi
-                      ? 'DEMO संदर्भ डेटा (लाइव मौसम उपलब्ध नहीं)'
-                      : 'DEMO Reference Data (Live API not connected)'}
+                    : freshness === 'cached' && cachedWeather
+                      ? `${isHi ? 'अंतिम कैश:' : 'Cached:'} ${formatSyncAgeLabel(
+                          cachedWeather.cachedAtIso,
+                          language
+                        )} (${isHi ? 'ऑफलाइन / लाइव नहीं' : 'Offline / Not Live'})`
+                      : isHi
+                        ? 'DEMO संदर्भ डेटा (लाइव मौसम उपलब्ध नहीं)'
+                        : 'DEMO Reference Data (Live weather unavailable)'}
                 </p>
 
                 {/* Weather Alerts */}
@@ -514,7 +588,7 @@ export function WeatherSpoilageModule() {
           </div>
 
           {/* 5-Day Live Forecast */}
-          {weather?.daily?.length ? (
+          {freshness === 'live' && weather?.daily?.length ? (
             <Card>
               <CardHeader className="flex items-center justify-between">
                 <CardTitle>

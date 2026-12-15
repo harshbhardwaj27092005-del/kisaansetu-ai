@@ -496,6 +496,7 @@ export function OfflineModule() {
                     <AlertSvg active className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
                     <div>
                       <p className="font-bold">
+                        {isHi ? 'कैश समय:' : 'Snapshot cached:'}{' '}
                         {formatSyncAgeLabel(snapshot.cachedAtIso, language)}
                       </p>
                       <p className="mt-0.5 text-[11px] text-amber-900">
@@ -532,10 +533,15 @@ export function OfflineModule() {
                         <MandiIcon className="h-4 w-4 text-green-700" />
                         {isHi ? 'कैश्ड मंडी (DEMO)' : 'Cached Mandi (DEMO)'}
                       </span>
-                      <span>{snapshot.crop}</span>
+                      <span>
+                        {isHi
+                          ? CROP_PROFILES[snapshot.crop]?.labelHi ?? snapshot.crop
+                          : snapshot.crop}
+                      </span>
                     </div>
                     <p className="mt-1 text-lg font-extrabold text-green-800">
-                      ₹{snapshot.bestMandiNetPerQtl.toLocaleString('en-IN')}/qtl
+                      ₹{snapshot.bestMandiNetPerQtl.toLocaleString('en-IN')}/
+                      {isHi ? 'क्विंटल' : 'qtl'}
                     </p>
                     <p className="text-xs text-slate-600">
                       {isHi ? snapshot.bestMandiNameHi : snapshot.bestMandiNameEn}
@@ -750,7 +756,8 @@ export function OfflineModule() {
                       <div className="space-y-0.5">
                         <div className="flex flex-wrap items-center gap-1.5">
                           <span className="text-sm font-bold text-slate-900">
-                            {d.cropName} · {d.quantityQuintals} qtl
+                            {isHi ? CROP_PROFILES[d.cropName]?.labelHi ?? d.cropName : d.cropName} ·{' '}
+                            {d.quantityQuintals} {isHi ? 'क्विंटल' : 'qtl'}
                           </span>
                           <Badge variant={d.syncStatus === 'synced' ? 'success' : 'warning'}>
                             {d.syncStatus === 'synced'
@@ -761,11 +768,13 @@ export function OfflineModule() {
                                 ? 'सिंक बाकी'
                                 : 'Pending Sync'}
                           </Badge>
-                          <Badge variant="neutral">Grade {d.grade}</Badge>
+                          <Badge variant="neutral">
+                            {isHi ? `ग्रेड ${d.grade}` : `Grade ${d.grade}`}
+                          </Badge>
                         </div>
                         <p className="text-xs text-slate-600">
-                          ₹{d.expectedPricePerQtl.toLocaleString('en-IN')}/qtl · {d.district} (
-                          {d.locationDetail}) ·{' '}
+                          ₹{d.expectedPricePerQtl.toLocaleString('en-IN')}/
+                          {isHi ? 'क्विंटल' : 'qtl'} · {d.district} ({d.locationDetail}) ·{' '}
                           {new Date(d.createdAtIso).toLocaleTimeString(isHi ? 'hi-IN' : 'en-IN', {
                             hour: '2-digit',
                             minute: '2-digit',

@@ -148,8 +148,12 @@ export function AuthPortal() {
           </h1>
           <p className="mt-0.5 text-xs text-slate-600 sm:text-sm">
             {isHi
-              ? 'Supabase सुरक्षित लॉगिन या तुरंत सैंपल देखने के लिए 1-क्लिक DEMO मोड चुनें।'
-              : 'Sign in with Supabase Auth (RLS-protected) or explore immediately using clearly labelled DEMO mode.'}
+              ? supabaseConfigured
+                ? 'Supabase सुरक्षित लॉगिन या तुरंत सैंपल देखने के लिए 1-क्लिक DEMO मोड चुनें।'
+                : 'इस डेमो डिप्लॉयमेंट में Supabase कॉन्फ़िगर नहीं है (साइन-इन व RLS निष्क्रिय हैं)। तुरंत उपयोग के लिए 1-क्लिक DEMO मोड चुनें।'
+              : supabaseConfigured
+                ? 'Sign in with Supabase Auth (RLS-protected) or explore using DEMO mode.'
+                : 'Supabase env vars are not configured in this deployment, so sign-in and PostgreSQL RLS are inactive here. Use Instant Demo Mode below.'}
           </p>
         </div>
         <Badge variant={supabaseConfigured ? 'success' : 'warning'}>
@@ -199,8 +203,12 @@ export function AuthPortal() {
             </CardTitle>
             <CardDescription>
               {isHi
-                ? 'किसान, खरीदार/FPO या कोल्ड स्टोरेज मालिक के रूप में जुड़ें।'
-                : 'Role-based access protected by PostgreSQL Row Level Security.'}
+                ? supabaseConfigured
+                  ? 'किसान, खरीदार/FPO या कोल्ड स्टोरेज मालिक के रूप में जुड़ें।'
+                  : 'इस डिप्लॉयमेंट में निष्क्रिय — लाइव साइन-इन के लिए Supabase env keys आवश्यक हैं।'
+                : supabaseConfigured
+                  ? 'Role-based access protected by PostgreSQL Row Level Security.'
+                  : 'Inactive in this demo deployment — requires NEXT_PUBLIC_SUPABASE_URL & ANON_KEY.'}
             </CardDescription>
             <div className="mt-3 flex gap-2">
               <Button
@@ -389,8 +397,8 @@ export function AuthPortal() {
               </p>
               <p className="mt-0.5">
                 {isHi
-                  ? 'DEMO मोड में हर सैंपल रिकॉर्ड पर DEMO बैज दिखता है। लाइव Supabase स्कीमा और RLS नियम supabase/schema.sql में तैयार हैं।'
-                  : 'Every sample record in Demo Mode carries an explicit DEMO label. Real PostgreSQL tables & RLS policies are defined in supabase/schema.sql.'}
+                  ? 'DEMO मोड में हर सैंपल रिकॉर्ड पर DEMO लेबल दिखता है। वर्तमान डिप्लॉयमेंट में Supabase साइन-इन और RLS सक्रिय नहीं हैं (रेपो की supabase/schema.sql वैकल्पिक संदर्भ है)।'
+                  : 'Every sample record in Demo Mode carries an explicit DEMO label. Live Supabase sign-in and RLS are not active in this deployment (supabase/schema.sql is optional setup reference).'}
               </p>
             </div>
           </CardContent>

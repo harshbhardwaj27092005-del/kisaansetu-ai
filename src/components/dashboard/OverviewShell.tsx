@@ -98,6 +98,7 @@ export function OverviewShell() {
   const isHi = language === 'hi';
 
   const [previewState, setPreviewState] = useState<UiPreviewState>('ready');
+  const [showDemoTools, setShowDemoTools] = useState(false);
   const [liveListings, setLiveListings] = useState<HarvestListingItem[]>([]);
   const [loadingSupabaseRows, setLoadingSupabaseRows] = useState(false);
 
@@ -335,16 +336,40 @@ export function OverviewShell() {
     return <LoadingSkeleton rows={6} />;
   }
 
-  const liveSpoilage = liveWeather
-    ? estimateCropSpoilage({
-        crop: activeCrop,
-        tempC: liveWeather.current.tempC,
-        humidityPct: liveWeather.current.humidityPct,
-        harvestDateIso: new Date().toISOString().slice(0, 10),
-        storageCondition: 'shaded_ventilated',
-      })
-    : null;
-  const primaryAlert = liveWeather?.alerts?.[0] ?? null;
+  type WeatherFreshness = 'live' | 'cached' | 'loading' | 'unavailable';
+  const weatherFreshness: WeatherFreshness =
+    isOnline && liveWeather
+      ? 'live'
+      : !weatherFetched
+        ? 'loading'
+        : cachedSnapshot
+          ? 'cached'
+          : 'unavailable';
+
+  const displayedTempC =
+    weatherFreshness === 'live' && liveWeather
+      ? liveWeather.current.tempC
+      : weatherFreshness === 'cached' && cachedSnapshot
+        ? cachedSnapshot.weatherTempC
+        : demo.weather.tempC;
+  const displayedHumidityPct =
+    weatherFreshness === 'live' && liveWeather
+      ? liveWeather.current.humidityPct
+      : weatherFreshness === 'cached' && cachedSnapshot
+        ? cachedSnapshot.weatherHumidityPct
+        : demo.weather.humidityPct;
+
+  const liveSpoilage =
+    weatherFreshness === 'loading'
+      ? null
+      : estimateCropSpoilage({
+          crop: activeCrop,
+          tempC: displayedTempC,
+          humidityPct: displayedHumidityPct,
+          harvestDateIso: new Date().toISOString().slice(0, 10),
+          storageCondition: 'shaded_ventilated',
+        });
+  const primaryAlert = weatherFreshness === 'live' ? liveWeather?.alerts?.[0] ?? null : null;
   const localOfferForCrop = getSuggestedLocalOffer(activeCrop);
   const topMandiResult =
     calculateMandiRankings(getDemoMandiRates(activeDistrict, activeCrop), {
@@ -378,8 +403,8 @@ export function OverviewShell() {
               </h1>
               <p className="text-sm leading-relaxed text-slate-600">
                 {isHi
-                  ? 'मुख्य किसान डैशबोर्ड देखने के लिए अपने Supabase खाते से लॉगिन करें या नीचे 1-क्लिक DEMO मोड शुरू करें।'
-                  : 'Sign in with your Supabase account or launch 1-Click Instant Demo Mode to inspect the Farmer Dashboard.'}
+                  ? 'ऑनलाइन Open-Meteo मौसम के साथ 1-क्लिक DEMO मोड में पूरा प्रोटोटाइप देखें, या अकाउंट व Supabase स्थिति जांचें।'
+                  : 'Launch 1-Click Instant Demo Mode with Open-Meteo weather, or inspect account/Supabase status.'}
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -392,7 +417,7 @@ export function OverviewShell() {
                 className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50"
               >
                 <AccountIcon className="h-4 w-4 text-green-700" />
-                <span>{isHi ? 'Supabase लॉगिन' : 'Sign In / Register'}</span>
+                <span>{isHi ? 'अकाउंट / डेमो' : 'Account / DEMO'}</span>
               </Link>
             </div>
           </div>
@@ -403,13 +428,23 @@ export function OverviewShell() {
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-lg font-extrabold text-slate-900 sm:text-xl">
-                  {isHi ? 'मुख्य किसान डैशबोर्ड' : 'Main Farmer Dashboard'}
+                  {profile?.role === 'buyer'
+                    ? isHi
+                      ? 'खरीदार / FPO डेमो व्यू'
+                      : 'Buyer / FPO Demo View'
+                    : profile?.role === 'storage_owner'
+                      ? isHi
+                        ? 'कोल्ड स्टोरेज मालिक डेमो व्यू'
+                        : 'Cold Storage Owner Demo View'
+                      : isHi
+                        ? 'मुख्य किसान डैशबोर्ड'
+                        : 'Main Farmer Dashboard'}
                 </h1>
                 {authMode === 'demo' ? (
                   <Badge variant="demo">DEMO</Badge>
                 ) : (
                   <Badge variant="success">
-                    {isHi ? 'Supabase लाइव खाता' : 'Supabase Live Auth'}
+                    {isHi ? 'Supabase खाता' : 'Supabase Account'}
                   </Badge>
                 )}
               </div>
@@ -426,23 +461,34 @@ export function OverviewShell() {
               </div>
 
               <p className="text-xs text-slate-600">
-                {authMode === 'demo'
+                {profile?.role === 'buyer'
                   ? isHi
-                    ? 'मौसम व खराबी अनुमान लाइव Open-Meteo से जुड़ा है; मंडी, स्टोरेज व बाज़ार सैंपल DEMO हैं (चरण 4–6)।'
-                    : 'Weather & spoilage model uses live Open-Meteo; Mandi, Storage & Marketplace sample cards remain DEMO (Phases 4–6).'
-                  : isHi
-                    ? `स्वागत है ${profile?.fullName ?? ''} — मंडी, स्टोरेज व बाज़ार कार्ड चरण 4–6 तक DEMO लेबल के साथ दिखेंगे।`
-                    : `Welcome ${profile?.fullName ?? ''} — Mandi, Storage & Marketplace cards remain labelled DEMO until Phases 4–6.`}
+                    ? 'खरीदार डेमो प्रोफ़ाइल सक्रिय है — किसान फसल लॉट पर बोली लगाने के लिए खरीदार बाज़ार खोलें। नीचे किसान-खरीदार संदर्भ कार्ड भी उपलब्ध हैं।'
+                    : 'Demo Buyer / FPO profile active — open Buyer Marketplace to bid on farmer lots. Farm & market reference cards appear below.'
+                  : profile?.role === 'storage_owner'
+                    ? isHi
+                      ? 'कोल्ड स्टोरेज मालिक डेमो प्रोफ़ाइल सक्रिय है — लंबित बुकिंग अनुरोध पुष्टि करने के लिए कोल्ड स्टोरेज खोलें।'
+                      : 'Demo Storage Owner profile active — open Cold Storage to confirm or reject pending farmer reservations.'
+                    : authMode === 'demo'
+                      ? isHi
+                        ? 'ऑनलाइन होने पर मौसम Open-Meteo से लोड होता है; मंडी, स्टोरेज व बाज़ार सैंपल डेटा DEMO लेबल के साथ हैं।'
+                        : 'Weather loads from Open-Meteo when online; Mandi, Storage & Marketplace sample records are labelled DEMO.'
+                      : isHi
+                        ? `स्वागत है ${profile?.fullName ?? ''} — मंडी, स्टोरेज व बाज़ार सैंपल डेटा DEMO लेबल के साथ हैं।`
+                        : `Welcome ${profile?.fullName ?? ''} — Mandi, Storage & Marketplace sample records remain labelled DEMO.`}
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-1.5">
               {authMode === 'demo' ? (
                 <div
-                  className="flex flex-wrap gap-1.5"
+                  className="flex flex-wrap items-center gap-1.5"
                   role="group"
-                  aria-label={isHi ? 'भूमिका बदलें' : 'Switch role'}
+                  aria-label={isHi ? 'डेमो भूमिका चुनें' : 'Demo role view selector'}
                 >
+                  <span className="text-[11px] font-semibold text-slate-500">
+                    {isHi ? 'डेमो व्यू:' : 'Demo view:'}
+                  </span>
                   {(['farmer', 'buyer', 'storage_owner'] as UserRole[]).map((r) => {
                     const isRoleActive = profile?.role === r;
                     const RoleIcon =
@@ -600,7 +646,68 @@ export function OverviewShell() {
         </section>
       )}
 
-      {/* Main Farmer Dashboard Grid */}
+      {/* Role-Specific Spotlight Panel for Buyer / Storage Demo Views */}
+      {authMode !== 'guest' && previewState === 'ready' && profile?.role === 'buyer' ? (
+        <Card className="border-emerald-200 bg-emerald-50/40">
+          <CardContent className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <MarketIcon active className="h-4 w-4 text-green-700" />
+                <p className="text-sm font-extrabold text-slate-900">
+                  {isHi
+                    ? 'खरीदार / FPO बोली बोर्ड सक्रिय (DEMO)'
+                    : 'Buyer / FPO Procurement Board Active (DEMO)'}
+                </p>
+                <Badge variant="demo">DEMO</Badge>
+              </div>
+              <p className="text-xs text-slate-700">
+                {isHi
+                  ? `${activeListings.length} उपलब्ध किसान लॉट · उच्चतम बोली ₹${highestOffer.toLocaleString('en-IN')}/क्विंटल · सभी खरीदार अभी असत्यापित KYC हैं।`
+                  : `${activeListings.length} active farmer lot(s) · Highest offer ₹${highestOffer.toLocaleString('en-IN')}/qtl · Buyer KYC status is Unverified in demo.`}
+              </p>
+            </div>
+            <Link
+              href="/marketplace"
+              className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-lg bg-green-700 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-green-800 sm:text-sm"
+            >
+              <span>{isHi ? 'खरीदार बाज़ार खोलें' : 'Open Bidding Board'}</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </CardContent>
+        </Card>
+      ) : null}
+
+      {authMode !== 'guest' && previewState === 'ready' && profile?.role === 'storage_owner' ? (
+        <Card className="border-emerald-200 bg-emerald-50/40">
+          <CardContent className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <StorageIcon active className="h-4 w-4 text-green-700" />
+                <p className="text-sm font-extrabold text-slate-900">
+                  {isHi
+                    ? 'कोल्ड स्टोरेज प्रदाता कतार सक्रिय (DEMO)'
+                    : 'Cold Storage Provider Confirmation Desk Active (DEMO)'}
+                </p>
+                <Badge variant="demo">DEMO</Badge>
+              </div>
+              <p className="text-xs text-slate-700">
+                {isHi
+                  ? `${topStorageMatch ? topStorageMatch.facility.nameHi : 'नज़दीकी कोल्ड स्टोरेज'} · प्रदाता की पुष्टि तक किसान बुकिंग Pending रहती है।`
+                  : `${topStorageMatch ? topStorageMatch.facility.nameEn : 'Nearby Cold Storage'} · Farmer requests remain Pending until confirmed by owner.`}
+              </p>
+            </div>
+            <Link
+              href="/storage"
+              className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-lg bg-green-700 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-green-800 sm:text-sm"
+            >
+              <span>{isHi ? 'बुकिंग कतार खोलें' : 'Manage Reservations'}</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </CardContent>
+        </Card>
+      ) : null}
+
+      {/* Main Dashboard Grid */}
       {authMode !== 'guest' && previewState === 'ready' ? (
         <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
           {/* 1. Current Weather */}
@@ -608,77 +715,79 @@ export function OverviewShell() {
             <CardHeader className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <WeatherIcon
-                  active={Boolean(isOnline && liveWeather)}
+                  active={weatherFreshness === 'live'}
                   className="h-4.5 w-4.5 text-green-700"
                 />
                 <CardTitle>{isHi ? 'वर्तमान मौसम' : 'Current Weather'}</CardTitle>
               </div>
-              {isOnline && liveWeather ? (
+              {weatherFreshness === 'live' ? (
                 <Badge variant="success">LIVE · Open-Meteo</Badge>
-              ) : cachedSnapshot ? (
+              ) : weatherFreshness === 'cached' ? (
                 <Badge variant="warning">
                   {isHi ? 'कैश्ड · पुराना डेटा' : 'CACHED · STALE'}
                 </Badge>
+              ) : weatherFreshness === 'loading' ? (
+                <Badge variant="neutral">{isHi ? 'लोड हो रहा...' : 'Loading...'}</Badge>
               ) : (
-                <Badge variant="demo">DEMO</Badge>
+                <Badge variant="demo">
+                  {isHi ? 'अनुपलब्ध · DEMO' : 'Unavailable · DEMO'}
+                </Badge>
               )}
             </CardHeader>
             <CardContent className="space-y-1.5">
-              <p className="text-xl font-extrabold text-slate-900 sm:text-2xl">
-                {isOnline && liveWeather
-                  ? liveWeather.current.tempC
-                  : cachedSnapshot
-                    ? cachedSnapshot.weatherTempC
-                    : demo.weather.tempC}
-                °C ·{' '}
-                {isOnline && liveWeather
-                  ? liveWeather.current.humidityPct
-                  : cachedSnapshot
-                    ? cachedSnapshot.weatherHumidityPct
-                    : demo.weather.humidityPct}
-                % RH
-              </p>
-              <p className="text-xs leading-relaxed text-slate-700">
-                {isOnline && liveWeather
-                  ? isHi
-                    ? liveWeather.current.conditionHi
-                    : liveWeather.current.conditionEn
-                  : cachedSnapshot
-                    ? isHi
-                      ? cachedSnapshot.weatherConditionHi
-                      : cachedSnapshot.weatherConditionEn
-                    : isHi
-                      ? demo.weather.conditionHi
-                      : demo.weather.conditionEn}
-              </p>
+              {weatherFreshness === 'loading' ? (
+                <p className="text-sm font-semibold text-slate-600">
+                  {isHi
+                    ? `${activeDistrict} के लिए Open-Meteo मौसम लोड हो रहा है...`
+                    : `Fetching Open-Meteo weather for ${activeDistrict}...`}
+                </p>
+              ) : (
+                <>
+                  <p className="text-xl font-extrabold text-slate-900 sm:text-2xl">
+                    {displayedTempC}°C · {displayedHumidityPct}% RH
+                  </p>
+                  <p className="text-xs leading-relaxed text-slate-700">
+                    {weatherFreshness === 'live' && liveWeather
+                      ? isHi
+                        ? liveWeather.current.conditionHi
+                        : liveWeather.current.conditionEn
+                      : weatherFreshness === 'cached' && cachedSnapshot
+                        ? isHi
+                          ? cachedSnapshot.weatherConditionHi
+                          : cachedSnapshot.weatherConditionEn
+                        : isHi
+                          ? demo.weather.conditionHi
+                          : demo.weather.conditionEn}
+                  </p>
+                </>
+              )}
               <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-[11px] font-medium text-slate-500">
                 <span>
-                  {isOnline && liveWeather ? (
+                  {weatherFreshness === 'live' && liveWeather ? (
                     <>
                       {activeDistrict} · {liveWeather.source}
                     </>
-                  ) : cachedSnapshot ? (
+                  ) : weatherFreshness === 'cached' && cachedSnapshot ? (
                     <>
                       {cachedSnapshot.district} ·{' '}
+                      {isHi ? 'अंतिम कैश:' : 'Cached:'}{' '}
                       {formatSyncAgeLabel(cachedSnapshot.cachedAtIso, language)} (
-                      {isHi ? 'लाइव नहीं' : 'Not Live'})
+                      {isHi ? 'ऑफलाइन / लाइव नहीं' : 'Offline / Not Live'})
                     </>
-                  ) : weatherFetched ? (
+                  ) : weatherFreshness === 'loading' ? (
+                    activeDistrict
+                  ) : (
                     <>
                       {activeDistrict} ·{' '}
                       {isHi ? demo.weather.sourceLabelHi : demo.weather.sourceLabelEn}
                     </>
-                  ) : isHi ? (
-                    'मौसम लोड हो रहा...'
-                  ) : (
-                    'Loading weather...'
                   )}
                 </span>
                 <Link
-                  href={!isOnline && cachedSnapshot ? '/offline' : '/weather'}
+                  href={weatherFreshness === 'cached' ? '/offline' : '/weather'}
                   className="font-bold text-green-700 hover:underline"
                 >
-                  {!isOnline && cachedSnapshot
+                  {weatherFreshness === 'cached'
                     ? isHi
                       ? 'ऑफलाइन सिंक'
                       : 'Offline Sync'
@@ -697,8 +806,30 @@ export function OverviewShell() {
                 <ShieldAlert className="h-4.5 w-4.5 text-amber-600" aria-hidden="true" />
                 <CardTitle>{isHi ? 'फसल खराबी जोखिम' : 'Crop Spoilage Risk'}</CardTitle>
               </div>
-              <Badge variant={liveSpoilage ? 'info' : 'demo'}>
-                {liveSpoilage ? (isHi ? 'मॉडल अनुमान' : 'Model Estimate') : 'DEMO'}
+              <Badge
+                variant={
+                  weatherFreshness === 'live'
+                    ? 'info'
+                    : weatherFreshness === 'cached'
+                      ? 'warning'
+                      : weatherFreshness === 'loading'
+                        ? 'neutral'
+                        : 'demo'
+                }
+              >
+                {weatherFreshness === 'live'
+                  ? isHi
+                    ? 'मॉडल अनुमान'
+                    : 'Model Estimate'
+                  : weatherFreshness === 'cached'
+                    ? isHi
+                      ? 'कैश्ड अनुमान'
+                      : 'Cached Estimate'
+                    : weatherFreshness === 'loading'
+                      ? isHi
+                        ? 'लोड हो रहा...'
+                        : 'Loading...'
+                      : 'DEMO'}
               </Badge>
             </CardHeader>
             <CardContent className="space-y-2">
@@ -787,8 +918,30 @@ export function OverviewShell() {
                 <Clock className="h-4.5 w-4.5 text-green-700" aria-hidden="true" />
                 <CardTitle>{isHi ? 'सुरक्षित भंडारण समय' : 'Safe Shelf-Life'}</CardTitle>
               </div>
-              <Badge variant={liveSpoilage ? 'info' : 'demo'}>
-                {liveSpoilage ? (isHi ? 'मॉडल अनुमान' : 'Model Estimate') : 'DEMO'}
+              <Badge
+                variant={
+                  weatherFreshness === 'live'
+                    ? 'info'
+                    : weatherFreshness === 'cached'
+                      ? 'warning'
+                      : weatherFreshness === 'loading'
+                        ? 'neutral'
+                        : 'demo'
+                }
+              >
+                {weatherFreshness === 'live'
+                  ? isHi
+                    ? 'मॉडल अनुमान'
+                    : 'Model Estimate'
+                  : weatherFreshness === 'cached'
+                    ? isHi
+                      ? 'कैश्ड अनुमान'
+                      : 'Cached Estimate'
+                    : weatherFreshness === 'loading'
+                      ? isHi
+                        ? 'लोड हो रहा...'
+                        : 'Loading...'
+                      : 'DEMO'}
               </Badge>
             </CardHeader>
             <CardContent className="space-y-2">
@@ -1089,8 +1242,28 @@ export function OverviewShell() {
                 />
                 <CardTitle>{isHi ? 'मौसम अलर्ट' : 'Weather Alerts'}</CardTitle>
               </div>
-              <Badge variant={primaryAlert ? 'success' : 'demo'}>
-                {primaryAlert ? 'LIVE · Open-Meteo' : 'DEMO'}
+              <Badge
+                variant={
+                  weatherFreshness === 'live' && primaryAlert
+                    ? 'success'
+                    : weatherFreshness === 'cached'
+                      ? 'warning'
+                      : weatherFreshness === 'loading'
+                        ? 'neutral'
+                        : 'demo'
+                }
+              >
+                {weatherFreshness === 'live' && primaryAlert
+                  ? 'LIVE · Open-Meteo'
+                  : weatherFreshness === 'cached'
+                    ? isHi
+                      ? 'कैश्ड · पुराना डेटा'
+                      : 'CACHED · STALE'
+                    : weatherFreshness === 'loading'
+                      ? isHi
+                        ? 'लोड हो रहा...'
+                        : 'Loading...'
+                      : 'DEMO'}
               </Badge>
             </CardHeader>
             <CardContent className="space-y-1.5">
@@ -1117,103 +1290,123 @@ export function OverviewShell() {
         </div>
       ) : null}
 
-      {/* Preserved Phase 1 UI Resilience Preview */}
-      <Card>
-        <CardHeader>
-          <div className="flex flex-col justify-between gap-2.5 sm:flex-row sm:items-center">
-            <div>
-              <CardTitle>{t.uiStateTitle}</CardTitle>
-              <CardDescription>{t.uiStateDesc}</CardDescription>
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              <Button
-                size="sm"
-                variant={previewState === 'ready' ? 'primary' : 'outline'}
-                onClick={() => setPreviewState('ready')}
-              >
-                <CheckCircleSvg active={previewState === 'ready'} className="h-3.5 w-3.5" />
-                <span>{t.stateReady}</span>
-              </Button>
-              <Button
-                size="sm"
-                variant={previewState === 'loading' ? 'primary' : 'outline'}
-                onClick={() => setPreviewState('loading')}
-              >
-                <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{t.stateLoading}</span>
-              </Button>
-              <Button
-                size="sm"
-                variant={previewState === 'empty' ? 'primary' : 'outline'}
-                onClick={() => setPreviewState('empty')}
-              >
-                <PackageCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{t.stateEmpty}</span>
-              </Button>
-              <Button
-                size="sm"
-                variant={previewState === 'error' ? 'primary' : 'outline'}
-                onClick={() => setPreviewState('error')}
-              >
-                <AlertSvg active={previewState === 'error'} className="h-3.5 w-3.5" />
-                <span>{t.stateError}</span>
-              </Button>
-              <Button
-                size="sm"
-                variant="secondary"
-                onClick={() =>
-                  pushToast({
-                    type: 'success',
-                    title: t.toastSampleTitle,
-                    description: t.toastSampleDesc,
-                  })
-                }
-              >
-                <Bell className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{t.triggerToast}</span>
-              </Button>
-            </div>
-          </div>
-        </CardHeader>
+      {/* Collapsible Demo Tools: UI State Preview (Collapsed by default so main demo stays focused) */}
+      <section className="rounded-lg border border-slate-200 bg-white">
+        <button
+          type="button"
+          aria-expanded={showDemoTools}
+          onClick={() => setShowDemoTools((prev) => !prev)}
+          className="flex w-full items-center justify-between gap-2 px-4 py-2.5 text-left text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer sm:text-sm"
+        >
+          <span>{t.uiStateTitle}</span>
+          <span className="inline-flex items-center gap-1 text-green-800">
+            <span>
+              {showDemoTools ? (isHi ? 'छुपाएं' : 'Hide') : isHi ? 'खोलें' : 'Expand'}
+            </span>
+            {showDemoTools ? (
+              <ChevronUp className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <ChevronDown className="h-4 w-4" aria-hidden="true" />
+            )}
+          </span>
+        </button>
 
-        <CardContent>
-          {previewState === 'loading' ? (
-            <LoadingSkeleton rows={3} />
-          ) : previewState === 'empty' ? (
-            <EmptyState
-              title={t.emptyTitle}
-              description={t.emptyDesc}
-              actionLabel={t.emptyCta}
-              onAction={() => setPreviewState('ready')}
-            />
-          ) : previewState === 'error' ? (
-            <ErrorState
-              title={t.errorTitle}
-              description={t.errorDesc}
-              retryLabel={t.retryBtn}
-              onRetry={() => setPreviewState('ready')}
-            />
-          ) : (
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-700 sm:text-sm">
-              <div className="flex items-center gap-2">
-                <ShieldCheck className="h-4 w-4 shrink-0 text-green-700" aria-hidden="true" />
-                <span>
-                  {isHi
-                    ? 'चरण 3 सक्रिय: लाइव Open-Meteo मौसम API और फसल खराबी मॉडल जुड़ा है।'
-                    : 'Phase 3 active: Live Open-Meteo Weather API & Crop Spoilage Estimator connected.'}
-                </span>
+        {showDemoTools ? (
+          <Card className="rounded-t-none border-0 border-t border-slate-100">
+            <CardHeader>
+              <div className="flex flex-col justify-between gap-2.5 sm:flex-row sm:items-center">
+                <CardDescription>{t.uiStateDesc}</CardDescription>
+                <div className="flex flex-wrap gap-1.5">
+                  <Button
+                    size="sm"
+                    variant={previewState === 'ready' ? 'primary' : 'outline'}
+                    onClick={() => setPreviewState('ready')}
+                  >
+                    <CheckCircleSvg active={previewState === 'ready'} className="h-3.5 w-3.5" />
+                    <span>{t.stateReady}</span>
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant={previewState === 'loading' ? 'primary' : 'outline'}
+                    onClick={() => setPreviewState('loading')}
+                  >
+                    <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{t.stateLoading}</span>
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant={previewState === 'empty' ? 'primary' : 'outline'}
+                    onClick={() => setPreviewState('empty')}
+                  >
+                    <PackageCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{t.stateEmpty}</span>
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant={previewState === 'error' ? 'primary' : 'outline'}
+                    onClick={() => setPreviewState('error')}
+                  >
+                    <AlertSvg active={previewState === 'error'} className="h-3.5 w-3.5" />
+                    <span>{t.stateError}</span>
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={() =>
+                      pushToast({
+                        type: 'success',
+                        title: t.toastSampleTitle,
+                        description: t.toastSampleDesc,
+                      })
+                    }
+                  >
+                    <Bell className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{t.triggerToast}</span>
+                  </Button>
+                </div>
               </div>
-              <Link
-                href="/weather"
-                className="inline-flex items-center gap-1 font-semibold text-green-700 hover:underline"
-              >
-                <span>{isHi ? 'मौसम व खराबी मॉड्यूल खोलें' : 'Open Weather & Spoilage'}</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+            </CardHeader>
+
+            <CardContent>
+              {previewState === 'loading' ? (
+                <LoadingSkeleton rows={3} />
+              ) : previewState === 'empty' ? (
+                <EmptyState
+                  title={t.emptyTitle}
+                  description={t.emptyDesc}
+                  actionLabel={t.emptyCta}
+                  onAction={() => setPreviewState('ready')}
+                />
+              ) : previewState === 'error' ? (
+                <ErrorState
+                  title={t.errorTitle}
+                  description={t.errorDesc}
+                  retryLabel={t.retryBtn}
+                  onRetry={() => setPreviewState('ready')}
+                />
+              ) : (
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-700 sm:text-sm">
+                  <div className="flex items-center gap-2">
+                    <ShieldCheck className="h-4 w-4 shrink-0 text-green-700" aria-hidden="true" />
+                    <span>
+                      {isHi
+                        ? 'सभी UI स्टेट्स सक्रिय: लाइव Open-Meteo मौसम, कैश फॉलबैक व DEMO डेटा जांचने के लिए बटन उपयोग करें।'
+                        : 'Interactive UI states active: inspect loading, empty, error recovery, and toast notifications.'}
+                    </span>
+                  </div>
+                  <Link
+                    href="/weather"
+                    className="inline-flex items-center gap-1 font-semibold text-green-700 hover:underline"
+                  >
+                    <span>{isHi ? 'मौसम व खराबी मॉड्यूल खोलें' : 'Open Weather & Spoilage'}</span>
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        ) : null}
+      </section>
     </div>
   );
 }

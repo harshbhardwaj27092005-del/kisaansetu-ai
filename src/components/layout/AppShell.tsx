@@ -31,6 +31,14 @@ const ICON_MAP: Record<string, React.ComponentType<IconProps>> = {
   offline: OfflineIcon,
 };
 
+const MOBILE_SHORT_LABELS: Record<string, { en: string; hi: string }> = {
+  dashboard: { en: 'Home', hi: 'किसान' },
+  weather: { en: 'Weather', hi: 'मौसम' },
+  mandi: { en: 'Mandi', hi: 'मंडी' },
+  storage: { en: 'Storage', hi: 'कोल्ड' },
+  marketplace: { en: 'Market', hi: 'बाज़ार' },
+};
+
 const MOBILE_BOTTOM_IDS = new Set(['dashboard', 'weather', 'mandi', 'storage', 'marketplace']);
 
 function formatRoleLabel(role: UserRole, lang: Language): string {
@@ -315,7 +323,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           {MODULES_META.filter((m) => MOBILE_BOTTOM_IDS.has(m.id)).map((mod) => {
             const Icon = ICON_MAP[mod.id] ?? DashboardIcon;
             const isActive = pathname === mod.href;
-            const shortLabel = isHi ? mod.titleHi.split(' ')[0] : mod.titleEn.split(' ')[0];
+            const shortLabel =
+              MOBILE_SHORT_LABELS[mod.id]?.[language] ??
+              (isHi ? mod.titleHi.split(' ')[0] : mod.titleEn.split(' ')[0]);
 
             return (
               <Link

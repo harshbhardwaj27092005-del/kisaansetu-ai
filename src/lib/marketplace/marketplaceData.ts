@@ -12,6 +12,7 @@ export interface MarketplaceListing {
   locationDetail: string;
   grade: CropGrade;
   qualityNotes: string;
+  qualityNotesHi?: string;
   photoDataUrl?: string;
   status: DealStatus;
   createdAtIso: string;
@@ -30,6 +31,7 @@ export interface MarketplaceOffer {
   counterPricePerQtl?: number;
   status: 'pending' | 'countered' | 'accepted' | 'rejected';
   note: string;
+  noteHi?: string;
   createdAtIso: string;
   updatedAtIso: string;
   isDemo: boolean;
@@ -90,6 +92,7 @@ export const DEMO_INITIAL_LISTINGS: MarketplaceListing[] = [
     locationDetail: 'Chomu Block, Jaipur',
     grade: 'A',
     qualityNotes: 'Fresh morning harvest in ventilated plastic crates (manual grade)',
+    qualityNotesHi: 'हवादार प्लास्टिक क्रेट में सुबह की ताज़ा तुड़ाई (मैन्युअल ग्रेड)',
     status: 'open',
     createdAtIso: '2026-12-15T08:30:00+05:30',
     isDemo: true,
@@ -108,6 +111,7 @@ export const DEMO_INITIAL_OFFERS: MarketplaceOffer[] = [
     offerPricePerQtl: 1550,
     status: 'pending',
     note: 'Farm-gate pickup available tomorrow morning.',
+    noteHi: 'कल सुबह खेत से सीधी पिकअप उपलब्ध।',
     createdAtIso: '2026-12-15T09:15:00+05:30',
     updatedAtIso: '2026-12-15T09:15:00+05:30',
     isDemo: true,
@@ -123,6 +127,7 @@ export const DEMO_INITIAL_OFFERS: MarketplaceOffer[] = [
     offerPricePerQtl: 1480,
     status: 'pending',
     note: 'Same-day weighing and payment at Chomu collection point.',
+    noteHi: 'चौमू संग्रह केंद्र पर उसी दिन तौल और भुगतान।',
     createdAtIso: '2026-12-15T09:20:00+05:30',
     updatedAtIso: '2026-12-15T09:20:00+05:30',
     isDemo: true,

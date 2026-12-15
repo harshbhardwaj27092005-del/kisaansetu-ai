@@ -39,6 +39,37 @@ import type { CropGrade } from '@/types/kisansetu';
 
 const MARKET_STORAGE_KEY = 'kisansetu_demo_marketplace_v1';
 
+function cropLabel(cropName: string, isHi: boolean): string {
+  const match = Object.values(CROP_PROFILES).find(
+    (c) => c.id.toLowerCase() === cropName.toLowerCase()
+  );
+  return match ? (isHi ? match.labelHi : match.labelEn) : cropName;
+}
+
+function lotStatusLabel(status: string, isHi: boolean): string {
+  if (!isHi) return status;
+  if (status === 'open') return 'खुला';
+  if (status === 'countered') return 'काउंटर';
+  if (status === 'accepted') return 'स्वीकृत';
+  if (status === 'completed') return 'पूर्ण';
+  return 'रद्द';
+}
+
+function offerStatusLabel(status: string, isHi: boolean): string {
+  if (!isHi) return status;
+  if (status === 'pending') return 'लंबित';
+  if (status === 'countered') return 'काउंटर';
+  if (status === 'accepted') return 'स्वीकृत';
+  return 'अस्वीकृत';
+}
+
+function buyerTypeLabel(buyerType: string, isHi: boolean): string {
+  if (!isHi) return buyerType;
+  if (buyerType === 'Wholesale') return 'थोक व्यापारी';
+  if (buyerType === 'Processor') return 'प्रोसेसर';
+  return buyerType;
+}
+
 interface StoredMarketState {
   listings: MarketplaceListing[];
   offers: MarketplaceOffer[];
@@ -621,12 +652,15 @@ export function MarketplaceModule() {
                       <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <h3 className="text-sm font-extrabold text-slate-900 sm:text-base">
-                            {lot.cropName} · {lot.quantityQuintals} {isHi ? 'क्विंटल' : 'qtl'}
+                            {cropLabel(lot.cropName, isHi)} · {lot.quantityQuintals}{' '}
+                            {isHi ? 'क्विंटल' : 'qtl'}
                           </h3>
                           <Badge variant="info">
                             {isHi ? `ग्रेड ${lot.grade}` : `Grade ${lot.grade}`}
                           </Badge>
-                          <Badge variant={isClosed ? 'success' : 'warning'}>{lot.status}</Badge>
+                          <Badge variant={isClosed ? 'success' : 'warning'}>
+                            {lotStatusLabel(lot.status, isHi)}
+                          </Badge>
                           {lot.isDemo ? <Badge variant="demo">DEMO</Badge> : null}
                         </div>
                         <p className="text-xs text-slate-600">
@@ -635,7 +669,9 @@ export function MarketplaceModule() {
                           {isHi ? 'क्विंटल' : 'qtl'}
                         </p>
                         {lot.qualityNotes ? (
-                          <p className="text-[11px] text-slate-500">{lot.qualityNotes}</p>
+                          <p className="text-[11px] text-slate-500">
+                            {isHi ? lot.qualityNotesHi ?? lot.qualityNotes : lot.qualityNotes}
+                          </p>
                         ) : null}
                       </div>
                     </div>
@@ -710,7 +746,7 @@ export function MarketplaceModule() {
                                 <span className="text-xs font-bold text-slate-900 sm:text-sm">
                                   {isHi ? offer.buyerNameHi : offer.buyerName}
                                 </span>
-                                <Badge variant="neutral">{offer.buyerType}</Badge>
+                                <Badge variant="neutral">{buyerTypeLabel(offer.buyerType, isHi)}</Badge>
                                 <Badge variant={offer.buyerVerified ? 'success' : 'neutral'}>
                                   {offer.buyerVerified
                                     ? isHi
@@ -729,7 +765,7 @@ export function MarketplaceModule() {
                                         : 'warning'
                                   }
                                 >
-                                  {offer.status}
+                                  {offerStatusLabel(offer.status, isHi)}
                                 </Badge>
                               </div>
 
@@ -745,7 +781,9 @@ export function MarketplaceModule() {
                                 {(effectivePrice * lot.quantityQuintals).toLocaleString('en-IN')}
                               </p>
                               {offer.note ? (
-                                <p className="text-[11px] text-slate-600">{offer.note}</p>
+                                <p className="text-[11px] text-slate-600">
+                                  {isHi ? offer.noteHi ?? offer.note : offer.note}
+                                </p>
                               ) : null}
                             </div>
 
