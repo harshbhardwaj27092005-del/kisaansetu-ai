@@ -3,6 +3,9 @@
 > **From Harvest to Highest Value.**  
 > Bilingual (`EN / हिंदी`) post-harvest decision co-pilot helping smallholder farmers decide **when to sell**, **where to sell for maximum net profit**, **whether to cold-store or sell immediately**, and **how to reach buyers** — built in a strict 10-phase verified engineering workflow for the **Adaptics – Open Innovation Hackathon**.
 
+- **Live Deployed App:** [https://kisaansetu-ai.vercel.app](https://kisaansetu-ai.vercel.app)
+- **GitHub Repository:** [https://github.com/harshbhardwaj27092005-del/kisaansetu-ai](https://github.com/harshbhardwaj27092005-del/kisaansetu-ai)
+
 ---
 
 ## Core Modules

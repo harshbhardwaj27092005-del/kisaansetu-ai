@@ -25,7 +25,7 @@ What we built inside **KisanSetu** (`Next.js`, `TypeScript`, `Tailwind CSS`, `Su
 - **Hindi/Hinglish/English Voice Assistant** (`"Mere paas 50 quintal tamatar hai"`) with editable transcripts before submission
 - **Offline / Low-Network PWA Mode** saving dashboard snapshots with explicit `CACHED · STALE` sync timestamps and syncing local harvest drafts automatically when signal returns
 
-Live Demo: <VERCEL_DEPLOYED_URL>
+Live Demo: https://kisaansetu-ai.vercel.app
 GitHub Repo: https://github.com/harshbhardwaj27092005-del/kisaansetu-ai
 
 Thank you to **@mnm** for organizing the Adaptics Open Innovation Hackathon — would love feedback from builders, mentors, and AgriTech folks!
@@ -47,7 +47,7 @@ Key highlights:
 - Provider-confirmed Cold Storage Matcher & Direct Farmer-Buyer Marketplace with Digital Receipt
 - Offline PWA Mode (`CACHED · STALE` honesty badges + auto-sync queue) & Supabase RLS security
 
-Live Deployed App: <VERCEL_DEPLOYED_URL>
+Live Deployed App: https://kisaansetu-ai.vercel.app
 GitHub Repository: https://github.com/harshbhardwaj27092005-del/kisaansetu-ai
 
 Built with Next.js 15, TypeScript, Tailwind CSS, Supabase RLS, Open-Meteo & Web Speech API. Feedback welcome! **@mnm**
