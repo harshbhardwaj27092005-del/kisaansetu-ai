@@ -108,7 +108,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </span>
             <span
               className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
-                isActive ? 'bg-green-800 text-emerald-100' : 'bg-slate-100 text-slate-600'
+                isActive ? 'bg-green-900 text-white' : 'bg-slate-100 text-slate-700'
               }`}
             >
               P{mod.phase}
@@ -132,7 +132,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </span>
         <span
           className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
-            pathname === '/auth' ? 'bg-green-800 text-emerald-100' : 'bg-slate-100 text-slate-600'
+            pathname === '/auth' ? 'bg-green-900 text-white' : 'bg-slate-100 text-slate-700'
           }`}
         >
           P2
@@ -181,7 +181,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
           ) : null}
 
-          <Badge variant="success" className="w-full justify-center py-1">
+          <Badge variant="softGreen" className="w-full justify-center py-1 text-center">
             {t.phaseBadge}
           </Badge>
         </div>
@@ -263,7 +263,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 />
               </div>
               <div className="hidden lg:flex lg:items-center lg:gap-2">
-                <Badge variant="success">{t.phaseBadge}</Badge>
+                <Badge variant="softGreen">{t.phaseBadge}</Badge>
                 {authMode === 'demo' ? <Badge variant="demo">DEMO</Badge> : null}
               </div>
             </div>
@@ -302,7 +302,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <button
                 type="button"
                 onClick={handleLanguageSwitch}
-                className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-green-700 bg-emerald-50 px-2.5 py-1 text-xs font-bold text-green-900 hover:bg-emerald-100 cursor-pointer sm:text-sm"
+                className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-green-700 bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-950 hover:bg-emerald-100 cursor-pointer sm:text-sm"
               >
                 <Languages className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
                 <span>{t.langToggleLabel}</span>

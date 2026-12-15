@@ -7,7 +7,7 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
     'bg-green-700 text-white hover:bg-green-800 active:bg-green-900 border border-green-700',
   secondary:
-    'bg-emerald-50 text-green-800 hover:bg-emerald-100 border border-emerald-200',
+    'bg-emerald-50 text-emerald-950 hover:bg-emerald-100 border border-emerald-300',
   outline:
     'bg-white text-slate-800 hover:bg-slate-50 border border-slate-300',
   ghost: 'bg-transparent text-slate-700 hover:bg-slate-100 border border-transparent',

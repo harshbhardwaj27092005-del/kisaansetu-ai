@@ -33,6 +33,7 @@ import {
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
+import { Select } from '@/components/ui/Select';
 import { AccountIcon, CheckCircleSvg, MarketIcon } from '@/components/ui/Icons';
 import { EmptyState } from '@/components/ui/StateFeedback';
 import type { CropGrade } from '@/types/kisansetu';
@@ -380,18 +381,18 @@ export function MarketplaceModule() {
                   <label htmlFor="mp-crop" className="block text-xs font-semibold text-slate-700">
                     {isHi ? 'फसल' : 'Crop Name'}
                   </label>
-                  <select
+                  <Select
                     id="mp-crop"
+                    wrapperClassName="mt-1"
                     value={cropName}
                     onChange={(e) => setCropName(e.target.value)}
-                    className="mt-1 min-h-[38px] w-full rounded-lg border border-slate-300 bg-white px-2.5 text-sm text-slate-900"
                   >
                     {Object.values(CROP_PROFILES).map((c) => (
                       <option key={c.id} value={c.id}>
                         {isHi ? c.labelHi : c.labelEn}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </div>
 
                 <div>
@@ -406,7 +407,7 @@ export function MarketplaceModule() {
                     required
                     value={quantityQtl}
                     onChange={(e) => setQuantityQtl(Math.max(0, Number(e.target.value) || 0))}
-                    className="mt-1 min-h-[38px] w-full rounded-lg border border-slate-300 bg-white px-2.5 text-sm text-slate-900"
+                    className="mt-1 min-h-[40px] w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900"
                   />
                 </div>
 
@@ -421,7 +422,7 @@ export function MarketplaceModule() {
                     required
                     value={expectedPrice}
                     onChange={(e) => setExpectedPrice(Math.max(0, Number(e.target.value) || 0))}
-                    className="mt-1 min-h-[38px] w-full rounded-lg border border-slate-300 bg-white px-2.5 text-sm text-slate-900"
+                    className="mt-1 min-h-[40px] w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900"
                   />
                 </div>
 
@@ -435,7 +436,7 @@ export function MarketplaceModule() {
                     required
                     value={harvestDate}
                     onChange={(e) => setHarvestDate(e.target.value)}
-                    className="mt-1 min-h-[38px] w-full rounded-lg border border-slate-300 bg-white px-2.5 text-sm text-slate-900"
+                    className="mt-1 min-h-[40px] w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900"
                   />
                 </div>
               </div>
@@ -445,18 +446,18 @@ export function MarketplaceModule() {
                   <label htmlFor="mp-district" className="block text-xs font-semibold text-slate-700">
                     {isHi ? 'ज़िला' : 'District'}
                   </label>
-                  <select
+                  <Select
                     id="mp-district"
+                    wrapperClassName="mt-1"
                     value={district}
                     onChange={(e) => setDistrict(e.target.value)}
-                    className="mt-1 min-h-[38px] w-full rounded-lg border border-slate-300 bg-white px-2.5 text-sm text-slate-900"
                   >
                     {DISTRICT_NAMES.map((d) => (
                       <option key={d} value={d}>
                         {d}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </div>
 
                 <div>
@@ -509,7 +510,7 @@ export function MarketplaceModule() {
                           </p>
                           <p
                             className={`mt-0.5 text-[11px] ${
-                              isActive ? 'text-emerald-100' : 'text-slate-600'
+                              isActive ? 'text-white/90' : 'text-slate-600'
                             }`}
                           >
                             {isHi ? info.descHi : info.descEn}

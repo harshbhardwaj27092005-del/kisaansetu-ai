@@ -8,6 +8,7 @@ import { createSupabaseBrowserClient } from '@/lib/supabase/client';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
+import { Select } from '@/components/ui/Select';
 import { AccountIcon, CheckCircleSvg } from '@/components/ui/Icons';
 import type { UserRole } from '@/types/kisansetu';
 
@@ -260,36 +261,36 @@ export function AuthPortal() {
                       <label htmlFor="role" className="block text-xs font-semibold text-slate-800 sm:text-sm">
                         {isHi ? 'भूमिका (Role)' : 'Account Role'}
                       </label>
-                      <select
+                      <Select
                         id="role"
+                        wrapperClassName="mt-1"
                         value={role}
                         onChange={(e) => setRole(e.target.value as UserRole)}
-                        className="mt-1 min-h-[40px] w-full rounded-lg border border-slate-300 bg-white px-2.5 text-sm text-slate-900"
                       >
                         <option value="farmer">{isHi ? 'किसान (Farmer)' : 'Farmer'}</option>
                         <option value="buyer">{isHi ? 'खरीदार / FPO' : 'Buyer / FPO'}</option>
                         <option value="storage_owner">
                           {isHi ? 'कोल्ड स्टोरेज मालिक' : 'Cold Storage Owner'}
                         </option>
-                      </select>
+                      </Select>
                     </div>
 
                     <div>
                       <label htmlFor="district" className="block text-xs font-semibold text-slate-800 sm:text-sm">
                         {isHi ? 'ज़िला' : 'District'}
                       </label>
-                      <select
+                      <Select
                         id="district"
+                        wrapperClassName="mt-1"
                         value={district}
                         onChange={(e) => setDistrict(e.target.value)}
-                        className="mt-1 min-h-[40px] w-full rounded-lg border border-slate-300 bg-white px-2.5 text-sm text-slate-900"
                       >
                         {DISTRICTS.map((d) => (
                           <option key={d} value={d}>
                             {d}
                           </option>
                         ))}
-                      </select>
+                      </Select>
                     </div>
                   </div>
                 </>

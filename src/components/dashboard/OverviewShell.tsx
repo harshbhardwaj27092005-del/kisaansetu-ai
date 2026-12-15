@@ -28,6 +28,7 @@ import { createSupabaseBrowserClient } from '@/lib/supabase/client';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
+import { Select } from '@/components/ui/Select';
 import {
   AccountIcon,
   AlertSvg,
@@ -397,7 +398,7 @@ export function OverviewShell() {
         <section className="rounded-lg border border-emerald-200 bg-white p-4 sm:p-5">
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
             <div className="max-w-2xl space-y-2">
-              <Badge variant="success">{t.phaseBadge}</Badge>
+              <Badge variant="softGreen">{t.phaseBadge}</Badge>
               <h1 className="text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
                 {t.heroTitle}
               </h1>
@@ -565,36 +566,36 @@ export function OverviewShell() {
                   <label htmlFor="dash-district" className="block text-xs font-semibold text-slate-700">
                     {isHi ? 'ज़िला चुनें' : 'District'}
                   </label>
-                  <select
+                  <Select
                     id="dash-district"
+                    wrapperClassName="mt-1"
                     value={editDistrict}
                     onChange={(e) => setEditDistrict(e.target.value)}
-                    className="mt-1 min-h-[38px] w-full rounded-lg border border-slate-300 bg-white px-2.5 text-sm text-slate-900"
                   >
                     {DISTRICTS.map((d) => (
                       <option key={d} value={d}>
                         {d}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </div>
 
                 <div>
                   <label htmlFor="dash-crop" className="block text-xs font-semibold text-slate-700">
                     {isHi ? 'मुख्य फसल' : 'Primary Crop'}
                   </label>
-                  <select
+                  <Select
                     id="dash-crop"
+                    wrapperClassName="mt-1"
                     value={editCrop}
                     onChange={(e) => setEditCrop(e.target.value)}
-                    className="mt-1 min-h-[38px] w-full rounded-lg border border-slate-300 bg-white px-2.5 text-sm text-slate-900"
                   >
                     {CROPS.map((c) => (
                       <option key={c.value} value={c.value}>
                         {isHi ? c.labelHi : c.labelEn}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </div>
 
                 <div>
@@ -608,7 +609,7 @@ export function OverviewShell() {
                     value={editLocation}
                     onChange={(e) => setEditLocation(e.target.value)}
                     placeholder={isHi ? 'जैसे: चौमू ब्लॉक, जयपुर' : 'e.g. Chomu Block, Jaipur'}
-                    className="mt-1 min-h-[38px] w-full rounded-lg border border-slate-300 bg-white px-2.5 text-sm text-slate-900"
+                    className="mt-1 min-h-[40px] w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900"
                   />
                 </div>
               </div>
@@ -712,7 +713,7 @@ export function OverviewShell() {
         <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
           {/* 1. Current Weather */}
           <Card>
-            <CardHeader className="flex items-center justify-between">
+            <CardHeader className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <WeatherIcon
                   active={weatherFreshness === 'live'}
@@ -801,7 +802,7 @@ export function OverviewShell() {
 
           {/* 2. Crop Spoilage Risk + Expandable Assumptions & Uncertainty */}
           <Card>
-            <CardHeader className="flex items-center justify-between">
+            <CardHeader className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <ShieldAlert className="h-4.5 w-4.5 text-amber-600" aria-hidden="true" />
                 <CardTitle>{isHi ? 'फसल खराबी जोखिम' : 'Crop Spoilage Risk'}</CardTitle>
@@ -913,7 +914,7 @@ export function OverviewShell() {
 
           {/* 3. Safe Shelf-Life Estimate + Calculation Explanation */}
           <Card>
-            <CardHeader className="flex items-center justify-between">
+            <CardHeader className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Clock className="h-4.5 w-4.5 text-green-700" aria-hidden="true" />
                 <CardTitle>{isHi ? 'सुरक्षित भंडारण समय' : 'Safe Shelf-Life'}</CardTitle>
@@ -1010,7 +1011,7 @@ export function OverviewShell() {
 
           {/* 4. Best Mandi Recommendation */}
           <Card>
-            <CardHeader className="flex items-center justify-between">
+            <CardHeader className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <MandiIcon active className="h-4.5 w-4.5 text-green-700" />
                 <CardTitle>{isHi ? 'श्रेष्ठ मंडी सुझाव' : 'Best Mandi'}</CardTitle>
@@ -1047,7 +1048,7 @@ export function OverviewShell() {
 
           {/* 5. Net Profit Overview Card (Formula Breakdown) */}
           <Card className="border-emerald-200">
-            <CardHeader className="flex items-center justify-between">
+            <CardHeader className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <IndianRupee className="h-4.5 w-4.5 text-green-700" aria-hidden="true" />
                 <CardTitle>{isHi ? 'शुद्ध मुनाफा सारांश' : 'Net Profit Overview'}</CardTitle>
@@ -1087,7 +1088,7 @@ export function OverviewShell() {
 
           {/* 6. Nearby Cold Storage */}
           <Card>
-            <CardHeader className="flex items-center justify-between">
+            <CardHeader className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <StorageIcon active className="h-4.5 w-4.5 text-sky-700" />
                 <CardTitle>{isHi ? 'नज़दीकी कोल्ड स्टोरेज' : 'Nearby Cold Storage'}</CardTitle>
@@ -1129,7 +1130,7 @@ export function OverviewShell() {
 
           {/* 7. Buyer Offers Summary */}
           <Card>
-            <CardHeader className="flex items-center justify-between">
+            <CardHeader className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <MarketIcon className="h-4.5 w-4.5 text-green-700" />
                 <CardTitle>{isHi ? 'खरीदार ऑफर सारांश' : 'Buyer Offers Summary'}</CardTitle>
@@ -1186,7 +1187,7 @@ export function OverviewShell() {
 
           {/* 8. Harvest Listing Status */}
           <Card>
-            <CardHeader className="flex items-center justify-between">
+            <CardHeader className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <PackageCheck className="h-4.5 w-4.5 text-green-700" aria-hidden="true" />
                 <CardTitle>{isHi ? 'फसल लिस्टिंग स्थिति' : 'Harvest Listing Status'}</CardTitle>
@@ -1234,7 +1235,7 @@ export function OverviewShell() {
                 : 'border-emerald-200 bg-emerald-50/30'
             }
           >
-            <CardHeader className="flex items-center justify-between">
+            <CardHeader className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <AlertSvg
                   active={(primaryAlert?.severity ?? demo.weatherAlert.severity) === 'warning'}

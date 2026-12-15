@@ -30,6 +30,7 @@ import type { CropGrade } from '@/types/kisansetu';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
+import { Select } from '@/components/ui/Select';
 import {
   AlertSvg,
   CheckCircleSvg,
@@ -512,7 +513,7 @@ export function OfflineModule() {
 
                 <div className="grid gap-2.5 sm:grid-cols-2">
                   <div className="rounded-lg border border-slate-200 bg-white p-3">
-                    <div className="flex items-center justify-between text-xs font-semibold text-slate-600">
+                    <div className="flex items-center justify-between gap-2 text-xs font-semibold text-slate-600">
                       <span className="inline-flex items-center gap-1">
                         <WeatherIcon className="h-4 w-4 text-green-700" />
                         {isHi ? 'कैश्ड मौसम' : 'Cached Weather'}
@@ -528,7 +529,7 @@ export function OfflineModule() {
                   </div>
 
                   <div className="rounded-lg border border-slate-200 bg-white p-3">
-                    <div className="flex items-center justify-between text-xs font-semibold text-slate-600">
+                    <div className="flex items-center justify-between gap-2 text-xs font-semibold text-slate-600">
                       <span className="inline-flex items-center gap-1">
                         <MandiIcon className="h-4 w-4 text-green-700" />
                         {isHi ? 'कैश्ड मंडी (DEMO)' : 'Cached Mandi (DEMO)'}
@@ -574,21 +575,21 @@ export function OfflineModule() {
                     <label htmlFor="off-crop" className="block text-xs font-semibold text-slate-700">
                       {isHi ? 'फसल' : 'Crop'}
                     </label>
-                    <select
+                    <Select
                       id="off-crop"
+                      wrapperClassName="mt-1"
                       value={cropName}
                       onChange={(e) => {
                         setCropName(e.target.value);
                         setExpectedPrice(getSuggestedLocalOffer(e.target.value) + 250);
                       }}
-                      className="mt-1 min-h-[38px] w-full rounded-lg border border-slate-300 bg-white px-2.5 text-sm text-slate-900"
                     >
                       {Object.values(CROP_PROFILES).map((c) => (
                         <option key={c.id} value={c.id}>
                           {isHi ? c.labelHi : c.labelEn}
                         </option>
                       ))}
-                    </select>
+                    </Select>
                   </div>
 
                   <div>
@@ -602,7 +603,7 @@ export function OfflineModule() {
                       max={10000}
                       value={quantityQtl}
                       onChange={(e) => setQuantityQtl(Number(e.target.value))}
-                      className="mt-1 min-h-[38px] w-full rounded-lg border border-slate-300 bg-white px-2.5 text-sm text-slate-900"
+                      className="mt-1 min-h-[40px] w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900"
                     />
                   </div>
 
@@ -616,7 +617,7 @@ export function OfflineModule() {
                       min={100}
                       value={expectedPrice}
                       onChange={(e) => setExpectedPrice(Number(e.target.value))}
-                      className="mt-1 min-h-[38px] w-full rounded-lg border border-slate-300 bg-white px-2.5 text-sm text-slate-900"
+                      className="mt-1 min-h-[40px] w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900"
                     />
                   </div>
                 </div>
@@ -626,18 +627,18 @@ export function OfflineModule() {
                     <label htmlFor="off-dist" className="block text-xs font-semibold text-slate-700">
                       {isHi ? 'ज़िला' : 'District'}
                     </label>
-                    <select
+                    <Select
                       id="off-dist"
+                      wrapperClassName="mt-1"
                       value={district}
                       onChange={(e) => setDistrict(e.target.value)}
-                      className="mt-1 min-h-[38px] w-full rounded-lg border border-slate-300 bg-white px-2.5 text-sm text-slate-900"
                     >
                       {DISTRICT_NAMES.map((d) => (
                         <option key={d} value={d}>
                           {d}
                         </option>
                       ))}
-                    </select>
+                    </Select>
                   </div>
 
                   <div>
@@ -649,7 +650,7 @@ export function OfflineModule() {
                       type="text"
                       value={locationDetail}
                       onChange={(e) => setLocationDetail(e.target.value)}
-                      className="mt-1 min-h-[38px] w-full rounded-lg border border-slate-300 bg-white px-2.5 text-sm text-slate-900"
+                      className="mt-1 min-h-[40px] w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900"
                     />
                   </div>
 
@@ -657,16 +658,16 @@ export function OfflineModule() {
                     <label htmlFor="off-grade" className="block text-xs font-semibold text-slate-700">
                       {isHi ? 'मैनुअल ग्रेड' : 'Manual Grade'}
                     </label>
-                    <select
+                    <Select
                       id="off-grade"
+                      wrapperClassName="mt-1"
                       value={grade}
                       onChange={(e) => setGrade(e.target.value as CropGrade)}
-                      className="mt-1 min-h-[38px] w-full rounded-lg border border-slate-300 bg-white px-2.5 text-sm text-slate-900"
                     >
                       <option value="A">Grade A</option>
                       <option value="B">Grade B</option>
                       <option value="C">Grade C</option>
-                    </select>
+                    </Select>
                   </div>
                 </div>
 
@@ -732,7 +733,7 @@ export function OfflineModule() {
               </div>
               <Link
                 href="/marketplace"
-                className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-green-800 hover:bg-green-50"
+                className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-green-800 hover:bg-green-50"
               >
                 <MarketIcon className="h-3.5 w-3.5" />
                 <span>{isHi ? 'बाज़ार देखें' : 'Open Marketplace'}</span>

@@ -25,6 +25,7 @@ import type { StorageCondition } from '@/types/kisansetu';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
+import { Select } from '@/components/ui/Select';
 import {
   AlertSvg,
   CheckCircleSvg,
@@ -220,9 +221,13 @@ export function WeatherSpoilageModule() {
           <span>{isHi ? 'डैशबोर्ड पर लौटें' : 'Back to Dashboard'}</span>
         </Link>
 
-        <div className="flex items-center gap-2">
-          {weather ? (
+        <div className="flex flex-wrap items-center gap-2">
+          {freshness === 'live' ? (
             <Badge variant="success">LIVE · Open-Meteo</Badge>
+          ) : freshness === 'cached' ? (
+            <Badge variant="warning">
+              {isHi ? 'कैश्ड · पुराना डेटा' : 'CACHED · STALE'}
+            </Badge>
           ) : usingDemoFallback ? (
             <Badge variant="demo">DEMO</Badge>
           ) : null}
@@ -266,36 +271,36 @@ export function WeatherSpoilageModule() {
               <label htmlFor="w-district" className="block text-xs font-semibold text-slate-700">
                 {isHi ? 'ज़िला / स्थान' : 'District / Location'}
               </label>
-              <select
+              <Select
                 id="w-district"
+                wrapperClassName="mt-1"
                 value={district}
                 onChange={(e) => handleDistrictChange(e.target.value)}
-                className="mt-1 min-h-[40px] w-full rounded-lg border border-slate-300 bg-white px-2.5 text-sm text-slate-900"
               >
                 {DISTRICT_NAMES.map((name) => (
                   <option key={name} value={name}>
                     {name}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
 
             <div>
               <label htmlFor="w-crop" className="block text-xs font-semibold text-slate-700">
                 {isHi ? 'फसल चुनें' : 'Select Crop'}
               </label>
-              <select
+              <Select
                 id="w-crop"
+                wrapperClassName="mt-1"
                 value={crop}
                 onChange={(e) => setCrop(e.target.value)}
-                className="mt-1 min-h-[40px] w-full rounded-lg border border-slate-300 bg-white px-2.5 text-sm text-slate-900"
               >
                 {Object.values(CROP_PROFILES).map((c) => (
                   <option key={c.id} value={c.id}>
                     {isHi ? c.labelHi : c.labelEn}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
 
             <div>
@@ -308,7 +313,7 @@ export function WeatherSpoilageModule() {
                 value={harvestDate}
                 max={todayIsoDate()}
                 onChange={(e) => setHarvestDate(e.target.value)}
-                className="mt-1 min-h-[40px] w-full rounded-lg border border-slate-300 bg-white px-2.5 text-sm text-slate-900"
+                className="mt-1 min-h-[40px] w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900"
               />
             </div>
           </div>
@@ -384,7 +389,7 @@ export function WeatherSpoilageModule() {
           <div className="grid gap-3.5 lg:grid-cols-2">
             {/* Weather Card */}
             <Card>
-              <CardHeader className="flex items-center justify-between">
+              <CardHeader className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <WeatherIcon
                     active={freshness === 'live'}
@@ -502,7 +507,7 @@ export function WeatherSpoilageModule() {
             {/* Spoilage Risk & Safe Shelf-Life Model Card */}
             {spoilage ? (
               <Card>
-                <CardHeader className="flex items-center justify-between">
+                <CardHeader className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <Clock className="h-4.5 w-4.5 text-green-700" aria-hidden="true" />
                     <CardTitle>
@@ -590,7 +595,7 @@ export function WeatherSpoilageModule() {
           {/* 5-Day Live Forecast */}
           {freshness === 'live' && weather?.daily?.length ? (
             <Card>
-              <CardHeader className="flex items-center justify-between">
+              <CardHeader className="flex flex-wrap items-center justify-between gap-2">
                 <CardTitle>
                   {isHi ? '5-दिवसीय मौसम पूर्वानुमान' : '5-Day Open-Meteo Forecast'}
                 </CardTitle>

@@ -11,6 +11,7 @@ import { calculateMandiRankings } from '@/lib/mandi/netProfitEngine';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
+import { Select } from '@/components/ui/Select';
 import { AlertSvg, CheckCircleSvg, MandiIcon } from '@/components/ui/Icons';
 import { EmptyState, ErrorState, LoadingSkeleton } from '@/components/ui/StateFeedback';
 
@@ -155,36 +156,36 @@ export function MandiAdvisorModule() {
               <label htmlFor="m-district" className="block text-xs font-semibold text-slate-700">
                 {isHi ? 'ज़िला' : 'District'}
               </label>
-              <select
+              <Select
                 id="m-district"
+                wrapperClassName="mt-1"
                 value={district}
                 onChange={(e) => setDistrict(e.target.value)}
-                className="mt-1 min-h-[38px] w-full rounded-lg border border-slate-300 bg-white px-2.5 text-sm text-slate-900"
               >
                 {DISTRICT_NAMES.map((name) => (
                   <option key={name} value={name}>
                     {name}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
 
             <div>
               <label htmlFor="m-crop" className="block text-xs font-semibold text-slate-700">
                 {isHi ? 'फसल' : 'Crop'}
               </label>
-              <select
+              <Select
                 id="m-crop"
+                wrapperClassName="mt-1"
                 value={crop}
                 onChange={(e) => handleCropChange(e.target.value)}
-                className="mt-1 min-h-[38px] w-full rounded-lg border border-slate-300 bg-white px-2.5 text-sm text-slate-900"
               >
                 {Object.values(CROP_PROFILES).map((c) => (
                   <option key={c.id} value={c.id}>
                     {isHi ? c.labelHi : c.labelEn}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
 
             <div>
@@ -198,7 +199,7 @@ export function MandiAdvisorModule() {
                 step={10}
                 value={localOfferPerQtl}
                 onChange={(e) => setLocalOfferPerQtl(Math.max(0, Number(e.target.value) || 0))}
-                className="mt-1 min-h-[38px] w-full rounded-lg border border-slate-300 bg-white px-2.5 text-sm text-slate-900"
+                className="mt-1 min-h-[40px] w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900"
               />
             </div>
 
@@ -215,7 +216,7 @@ export function MandiAdvisorModule() {
                 onChange={(e) =>
                   setTransportRatePerKmQtl(Math.max(0, Number(e.target.value) || 0))
                 }
-                className="mt-1 min-h-[38px] w-full rounded-lg border border-slate-300 bg-white px-2.5 text-sm text-slate-900"
+                className="mt-1 min-h-[40px] w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900"
               />
             </div>
           </div>

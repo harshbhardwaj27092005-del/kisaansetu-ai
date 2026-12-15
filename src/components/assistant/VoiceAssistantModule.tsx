@@ -20,6 +20,7 @@ import { parseVoiceTranscript } from '@/lib/voice/voiceParser';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
+import { Select } from '@/components/ui/Select';
 import { CheckCircleSvg, MicIcon } from '@/components/ui/Icons';
 import type { CropGrade } from '@/types/kisansetu';
 
@@ -370,7 +371,7 @@ export function VoiceAssistantModule() {
                     onClick={() => setTranscript(phrase)}
                     className={`rounded border px-2 py-1 text-xs font-medium cursor-pointer ${
                       isSelected
-                        ? 'border-green-700 bg-emerald-50 text-green-900'
+                        ? 'border-green-700 bg-emerald-50 text-emerald-950'
                         : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
                     }`}
                   >
@@ -446,18 +447,18 @@ export function VoiceAssistantModule() {
                 <label htmlFor="v-crop" className="block text-xs font-semibold text-slate-700">
                   {isHi ? 'फसल' : 'Crop'}
                 </label>
-                <select
+                <Select
                   id="v-crop"
+                  wrapperClassName="mt-1"
                   value={cropName}
                   onChange={(e) => setCropName(e.target.value)}
-                  className="mt-1 min-h-[38px] w-full rounded-lg border border-slate-300 bg-white px-2.5 text-sm text-slate-900"
                 >
                   {Object.values(CROP_PROFILES).map((c) => (
                     <option key={c.id} value={c.id}>
                       {isHi ? c.labelHi : c.labelEn}
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
 
               <div>
@@ -472,7 +473,7 @@ export function VoiceAssistantModule() {
                   required
                   value={quantityQtl}
                   onChange={(e) => setQuantityQtl(Math.max(0, Number(e.target.value) || 0))}
-                  className="mt-1 min-h-[38px] w-full rounded-lg border border-slate-300 bg-white px-2.5 text-sm text-slate-900"
+                  className="mt-1 min-h-[40px] w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900"
                 />
               </div>
 
@@ -480,18 +481,18 @@ export function VoiceAssistantModule() {
                 <label htmlFor="v-district" className="block text-xs font-semibold text-slate-700">
                   {isHi ? 'ज़िला' : 'District'}
                 </label>
-                <select
+                <Select
                   id="v-district"
+                  wrapperClassName="mt-1"
                   value={district}
                   onChange={(e) => setDistrict(e.target.value)}
-                  className="mt-1 min-h-[38px] w-full rounded-lg border border-slate-300 bg-white px-2.5 text-sm text-slate-900"
                 >
                   {DISTRICT_NAMES.map((d) => (
                     <option key={d} value={d}>
                       {d}
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
 
               <div>
@@ -505,7 +506,7 @@ export function VoiceAssistantModule() {
                   required
                   value={expectedPrice}
                   onChange={(e) => setExpectedPrice(Math.max(0, Number(e.target.value) || 0))}
-                  className="mt-1 min-h-[38px] w-full rounded-lg border border-slate-300 bg-white px-2.5 text-sm text-slate-900"
+                  className="mt-1 min-h-[40px] w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900"
                 />
               </div>
             </div>

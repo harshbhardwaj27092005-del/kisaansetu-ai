@@ -21,6 +21,7 @@ import { createSupabaseBrowserClient } from '@/lib/supabase/client';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
+import { Select } from '@/components/ui/Select';
 import { CheckCircleSvg, StorageIcon } from '@/components/ui/Icons';
 import { EmptyState } from '@/components/ui/StateFeedback';
 
@@ -266,36 +267,36 @@ export function ColdStorageModule() {
               <label htmlFor="s-district" className="block text-xs font-semibold text-slate-700">
                 {isHi ? 'ज़िला' : 'District'}
               </label>
-              <select
+              <Select
                 id="s-district"
+                wrapperClassName="mt-1"
                 value={district}
                 onChange={(e) => setDistrict(e.target.value)}
-                className="mt-1 min-h-[38px] w-full rounded-lg border border-slate-300 bg-white px-2.5 text-sm text-slate-900"
               >
                 {DISTRICT_NAMES.map((name) => (
                   <option key={name} value={name}>
                     {name}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
 
             <div>
               <label htmlFor="s-crop" className="block text-xs font-semibold text-slate-700">
                 {isHi ? 'फसल' : 'Crop'}
               </label>
-              <select
+              <Select
                 id="s-crop"
+                wrapperClassName="mt-1"
                 value={crop}
                 onChange={(e) => setCrop(e.target.value)}
-                className="mt-1 min-h-[38px] w-full rounded-lg border border-slate-300 bg-white px-2.5 text-sm text-slate-900"
               >
                 {Object.values(CROP_PROFILES).map((c) => (
                   <option key={c.id} value={c.id}>
                     {isHi ? c.labelHi : c.labelEn}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
 
             <div>
@@ -309,7 +310,7 @@ export function ColdStorageModule() {
                 max={2000}
                 value={quantityQtl}
                 onChange={(e) => setQuantityQtl(Math.max(0, Number(e.target.value) || 0))}
-                className="mt-1 min-h-[38px] w-full rounded-lg border border-slate-300 bg-white px-2.5 text-sm text-slate-900"
+                className="mt-1 min-h-[40px] w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900"
               />
             </div>
           </div>
@@ -538,7 +539,7 @@ export function ColdStorageModule() {
                     </Badge>
                   </div>
 
-                  <div className="flex items-baseline justify-between border-t border-slate-100 pt-2 text-xs">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2 border-t border-slate-100 pt-2 text-xs">
                     <span className="text-slate-600">
                       {isHi ? 'दर:' : 'Tariff:'} ₹{facility.ratePerQtlPerDay}/
                       {isHi ? 'क्विंटल/दिन' : 'qtl/day'}
