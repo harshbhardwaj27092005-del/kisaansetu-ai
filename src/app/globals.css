@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #f8faf9;
+  --bg-surface: #ffffff;
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+  --brand-green: #15803d;
+  --brand-green-dark: #166534;
+  --brand-green-soft: #ecfdf5;
+  --border-subtle: #e2e8f0;
+}
+
+html,
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Accessible focus outlines for keyboard & mobile navigation */
+*:focus-visible {
+  outline: 2px solid #15803d;
+  outline-offset: 2px;
+}
