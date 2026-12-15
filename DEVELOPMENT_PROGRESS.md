@@ -23,7 +23,7 @@
 ## Phase 10 Log (2026-12-15)
 - **Documentation & Screenshots:** Created `README.md` with project overview, 8-module architecture table, real screenshots (`docs/screenshots/*.png`), `.env.example` setup instructions, Supabase RLS SQL steps, and API reference.
 - **Hackathon Submission Draft (`LINKEDIN_POST_DRAFT.md`):** Created English and Hinglish LinkedIn post options tagging `@mnm` (Makers Need More) for Adaptics Round 2 submission.
-- **Git Repository Initialized:** Initialized Git on branch `main` inside `kisansetu/` (`git config` `Harsh Bhardwaj <harshbhardwaj27092005@gmail.com>`), attached `origin` remote (`https://github.com/harshbhardwaj27092005-del/kisansetu.git`), and committed clean workspace files (`.env*`, `.next/`, `node_modules/` excluded via `.gitignore`).
+- **Git Repository Initialized:** Initialized Git on branch `main` inside `kisansetu/` (`git config` `Harsh Bhardwaj <harshbhardwaj27092005@gmail.com>`), attached `origin` remote (`https://github.com/harshbhardwaj27092005-del/kisaansetu-ai.git`), and pushed codebase cleanly (`.env*`, `.next/`, `node_modules/` excluded via `.gitignore`).
 - **Pending External Auth Actions:** `git ls-remote` confirmed `https://github.com/harshbhardwaj27092005-del/kisansetu.git` does not exist yet on GitHub, and `npx vercel whoami` returned `Logged out`. Awaiting user repo creation + Vercel auth/import to push and verify the live deployed URL.
 
 ---

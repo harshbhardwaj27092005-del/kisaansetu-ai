@@ -26,7 +26,7 @@ What we built inside **KisanSetu** (`Next.js`, `TypeScript`, `Tailwind CSS`, `Su
 - **Offline / Low-Network PWA Mode** saving dashboard snapshots with explicit `CACHED · STALE` sync timestamps and syncing local harvest drafts automatically when signal returns
 
 Live Demo: <VERCEL_DEPLOYED_URL>
-GitHub Repo: <GITHUB_REPO_URL>
+GitHub Repo: https://github.com/harshbhardwaj27092005-del/kisaansetu-ai
 
 Thank you to **@mnm** for organizing the Adaptics Open Innovation Hackathon — would love feedback from builders, mentors, and AgriTech folks!
 
@@ -48,7 +48,7 @@ Key highlights:
 - Offline PWA Mode (`CACHED · STALE` honesty badges + auto-sync queue) & Supabase RLS security
 
 Live Deployed App: <VERCEL_DEPLOYED_URL>
-GitHub Repository: <GITHUB_REPO_URL>
+GitHub Repository: https://github.com/harshbhardwaj27092005-del/kisaansetu-ai
 
 Built with Next.js 15, TypeScript, Tailwind CSS, Supabase RLS, Open-Meteo & Web Speech API. Feedback welcome! **@mnm**
 
