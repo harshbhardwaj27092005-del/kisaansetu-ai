@@ -1,10 +1,11 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Languages, LogOut, Menu, Sprout, Wifi, WifiOff, X } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
+import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
 import { COPY, MODULES_META } from '@/lib/i18n/translations';
 import { Badge } from '@/components/ui/Badge';
 import {
@@ -57,6 +58,52 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { language, toggleLanguage, isOnline, authMode, profile, signOut, pushToast } =
     useAppContext();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const drawerScrollRef = useRef<HTMLDivElement | null>(null);
+  const restoreScrollRef = useRef<boolean>(true);
+
+  const openMobileMenu = () => {
+    restoreScrollRef.current = true;
+    setMobileMenuOpen(true);
+  };
+
+  const closeMobileMenu = (restoreScroll = true) => {
+    restoreScrollRef.current = restoreScroll;
+    setMobileMenuOpen(false);
+  };
+
+  useBodyScrollLock(mobileMenuOpen, {
+    scrollableRef: drawerScrollRef,
+    restoreScrollRef,
+  });
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        closeMobileMenu(true);
+      }
+    };
+
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const handleViewportChange = (ev: MediaQueryListEvent) => {
+      if (ev.matches) {
+        closeMobileMenu(true);
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    mq.addEventListener('change', handleViewportChange);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      mq.removeEventListener('change', handleViewportChange);
+    };
+  }, [mobileMenuOpen]);
+
+  useEffect(() => {
+    restoreScrollRef.current = false;
+    setMobileMenuOpen(false);
+  }, [pathname]);
 
   const t = COPY[language];
   const isHi = language === 'hi';
@@ -76,7 +123,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const handleSignOut = async () => {
     await signOut();
-    setMobileMenuOpen(false);
+    closeMobileMenu(true);
     pushToast({
       type: 'info',
       title: isHi ? 'सत्र समाप्त किया गया' : 'Signed out',
@@ -189,13 +236,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Mobile Slide-Out Drawer */}
       {mobileMenuOpen ? (
-        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true">
+        <div
+          className="fixed inset-0 z-50 lg:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label={t.navLabel}
+        >
           <div
             className="fixed inset-0 bg-slate-900/40"
-            onClick={() => setMobileMenuOpen(false)}
+            onClick={() => closeMobileMenu(true)}
           />
           <div className="relative z-10 flex h-full w-68 max-w-[85vw] flex-col bg-white shadow-xl">
-            <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
+            <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-4 py-3">
               <div className="flex items-center gap-2">
                 <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-green-700 text-white">
                   <Sprout className="h-4 w-4" aria-hidden="true" />
@@ -207,15 +259,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </div>
               <button
                 type="button"
-                onClick={() => setMobileMenuOpen(false)}
+                onClick={() => closeMobileMenu(true)}
                 aria-label={t.closeMenu}
                 className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 cursor-pointer"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <div className="flex-1 overflow-y-auto px-3 py-3">
-              {renderNavLinks(() => setMobileMenuOpen(false))}
+            <div ref={drawerScrollRef} className="flex-1 overflow-y-auto overscroll-contain px-3 py-3">
+              {renderNavLinks(() => closeMobileMenu(false))}
             </div>
             {profile ? (
               <div className="border-t border-slate-100 p-3">
@@ -241,8 +293,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <div className="flex min-w-0 items-center gap-2">
               <button
                 type="button"
-                onClick={() => setMobileMenuOpen(true)}
+                onClick={openMobileMenu}
                 aria-label={t.openMenu}
+                aria-expanded={mobileMenuOpen}
                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 lg:hidden cursor-pointer"
               >
                 <Menu className="h-5 w-5" />
@@ -254,13 +307,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <span className="truncate text-sm font-extrabold text-slate-900 sm:text-base">
                   {t.brandName}
                 </span>
-                <span
-                  title={isOnline ? t.online : t.offline}
-                  aria-label={isOnline ? t.online : t.offline}
-                  className={`h-2 w-2 shrink-0 rounded-full sm:hidden ${
-                    isOnline ? 'bg-emerald-500' : 'bg-amber-500'
-                  }`}
-                />
               </div>
               <div className="hidden lg:flex lg:items-center lg:gap-2">
                 <Badge variant="softGreen">{t.phaseBadge}</Badge>

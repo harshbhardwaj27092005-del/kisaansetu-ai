@@ -11,6 +11,7 @@ const suites = [
   'voice.test.ts',
   'offline.test.ts',
   'security.test.ts',
+  'overlay.test.ts',
 ];
 
 for (const file of suites) {
