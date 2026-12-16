@@ -454,67 +454,72 @@ export function OverviewShell() {
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex flex-col gap-2">
               {authMode === 'demo' ? (
                 <div
-                  className="flex flex-wrap items-center gap-1.5"
+                  className="flex flex-col items-start gap-1.5"
                   role="group"
                   aria-label={isHi ? 'डेमो भूमिका चुनें' : 'Demo role view selector'}
                 >
                   <span className="text-[11px] font-semibold text-slate-500">
                     {isHi ? 'डेमो व्यू:' : 'Demo view:'}
                   </span>
-                  {(['farmer', 'buyer', 'storage_owner'] as UserRole[]).map((r) => {
-                    const isRoleActive = profile?.role === r;
-                    const RoleIcon =
-                      r === 'farmer'
-                        ? AccountIcon
-                        : r === 'buyer'
-                          ? MarketIcon
-                          : StorageIcon;
-                    return (
-                      <Button
-                        key={r}
-                        size="sm"
-                        variant={isRoleActive ? 'primary' : 'outline'}
-                        onClick={() => switchDemoRole(r)}
-                      >
-                        <RoleIcon active={isRoleActive} className="h-3.5 w-3.5" />
-                        <span>
-                          {r === 'farmer'
-                            ? isHi
-                              ? 'किसान'
-                              : 'Farmer'
-                            : r === 'buyer'
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {(['farmer', 'buyer', 'storage_owner'] as UserRole[]).map((r) => {
+                      const isRoleActive = profile?.role === r;
+                      const RoleIcon =
+                        r === 'farmer'
+                          ? AccountIcon
+                          : r === 'buyer'
+                            ? MarketIcon
+                            : StorageIcon;
+                      return (
+                        <Button
+                          key={r}
+                          size="sm"
+                          variant={isRoleActive ? 'primary' : 'outline'}
+                          onClick={() => switchDemoRole(r)}
+                          className="px-2.5 sm:px-3"
+                        >
+                          <RoleIcon active={isRoleActive} className="h-3.5 w-3.5" />
+                          <span>
+                            {r === 'farmer'
                               ? isHi
-                                ? 'खरीदार'
-                                : 'Buyer'
-                              : isHi
-                                ? 'स्टोरेज'
-                                : 'Storage'}
-                        </span>
-                      </Button>
-                    );
-                  })}
+                                ? 'किसान'
+                                : 'Farmer'
+                              : r === 'buyer'
+                                ? isHi
+                                  ? 'खरीदार'
+                                  : 'Buyer'
+                                : isHi
+                                  ? 'स्टोरेज'
+                                  : 'Storage'}
+                          </span>
+                        </Button>
+                      );
+                    })}
+                  </div>
                 </div>
               ) : null}
 
-              <Button
-                size="sm"
-                variant={editingProfile ? 'primary' : 'secondary'}
-                onClick={() => setEditingProfile((prev) => !prev)}
-              >
-                <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{isHi ? 'प्रोफ़ाइल बदलें' : 'Edit Profile'}</span>
-              </Button>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <Button
+                  size="sm"
+                  variant={editingProfile ? 'primary' : 'secondary'}
+                  onClick={() => setEditingProfile((prev) => !prev)}
+                >
+                  <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{isHi ? 'प्रोफ़ाइल बदलें' : 'Edit Profile'}</span>
+                </Button>
 
-              <Link
-                href="/assistant"
-                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 sm:text-sm"
-              >
-                <MicIcon className="h-3.5 w-3.5 text-green-700" />
-                <span>{isHi ? 'वॉइस सहायक' : 'Voice Assistant'}</span>
-              </Link>
+                <Link
+                  href="/assistant"
+                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 sm:text-sm"
+                >
+                  <MicIcon className="h-3.5 w-3.5 text-green-700" />
+                  <span>{isHi ? 'वॉइस सहायक' : 'Voice Assistant'}</span>
+                </Link>
+              </div>
             </div>
           </div>
 
