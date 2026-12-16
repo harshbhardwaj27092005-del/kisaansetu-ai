@@ -207,20 +207,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         <div className="flex-1 overflow-y-auto px-3 py-3">{renderNavLinks()}</div>
 
-        <div className="space-y-2 border-t border-slate-100 px-3.5 py-3">
+        <div className="space-y-2.5 border-t border-slate-100 px-3.5 py-3">
           {profile ? (
-            <div className="space-y-1 border-b border-slate-100 pb-2">
-              <div className="flex items-center justify-between gap-2">
-                <p className="truncate text-xs font-bold text-slate-900">{profile.fullName}</p>
-                {profile.isDemo ? <Badge variant="demo">DEMO</Badge> : null}
+            <div className="space-y-2 rounded-lg border border-slate-200 bg-slate-50/70 p-2.5">
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <p className="truncate text-xs font-bold text-slate-900">{profile.fullName}</p>
+                  {profile.isDemo ? <Badge variant="demo">DEMO</Badge> : null}
+                </div>
+                <p className="mt-0.5 text-[11px] font-medium text-slate-600">
+                  {formatRoleLabel(profile.role, language)} · {profile.district}
+                </p>
               </div>
-              <p className="text-[11px] text-slate-600">
-                {formatRoleLabel(profile.role, language)} · {profile.district}
-              </p>
               <button
                 type="button"
                 onClick={() => void handleSignOut()}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-red-700 hover:underline cursor-pointer"
+                className="flex min-h-[36px] w-full items-center justify-center gap-1.5 rounded-lg border border-red-200 bg-white px-3 text-xs font-bold text-red-700 transition-colors hover:border-red-300 hover:bg-red-50 cursor-pointer"
               >
                 <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{isHi ? 'लॉग आउट' : 'Sign Out'}</span>
@@ -228,7 +230,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
           ) : null}
 
-          <Badge variant="softGreen" className="w-full justify-center py-1 text-center">
+          <Badge
+            variant="softGreen"
+            className="w-full justify-center px-2 py-1.5 text-center text-[11px] leading-tight whitespace-normal"
+          >
             {t.phaseBadge}
           </Badge>
         </div>
