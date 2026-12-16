@@ -29,6 +29,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Select } from '@/components/ui/Select';
+import { GuestLandingShowcase } from '@/components/landing/GuestLandingShowcase';
 import {
   AccountIcon,
   AlertSvg,
@@ -393,36 +394,9 @@ export function OverviewShell() {
 
   return (
     <div className="space-y-4">
-      {/* Guest vs Demo vs Authenticated Top Banner */}
+      {/* Guest Landing Showcase vs Demo / Authenticated Dashboard */}
       {authMode === 'guest' ? (
-        <section className="rounded-lg border border-emerald-200 bg-white p-4 sm:p-5">
-          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
-            <div className="max-w-2xl space-y-2">
-              <Badge variant="softGreen">{t.phaseBadge}</Badge>
-              <h1 className="text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
-                {t.heroTitle}
-              </h1>
-              <p className="text-sm leading-relaxed text-slate-600">
-                {isHi
-                  ? 'ऑनलाइन Open-Meteo मौसम के साथ 1-क्लिक DEMO मोड में पूरा प्रोटोटाइप देखें, या अकाउंट व Supabase स्थिति जांचें।'
-                  : 'Launch 1-Click Instant Demo Mode with Open-Meteo weather, or inspect account/Supabase status.'}
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <Button variant="primary" onClick={() => handleEnterDemo('farmer')}>
-                <Play className="h-4 w-4" aria-hidden="true" />
-                <span>{isHi ? 'DEMO किसान डैशबोर्ड खोलें' : 'Try Instant Demo Mode'}</span>
-              </Button>
-              <Link
-                href="/auth"
-                className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50"
-              >
-                <AccountIcon className="h-4 w-4 text-green-700" />
-                <span>{isHi ? 'अकाउंट / डेमो' : 'Account / DEMO'}</span>
-              </Link>
-            </div>
-          </div>
-        </section>
+        <GuestLandingShowcase onEnterDemo={() => handleEnterDemo('farmer')} />
       ) : (
         <section className="rounded-lg border border-emerald-200 bg-white p-4">
           <div className="flex flex-col justify-between gap-3 lg:flex-row lg:items-center">
